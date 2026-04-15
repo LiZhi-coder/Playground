@@ -1,0 +1,161 @@
+姓名: 牛保国
+身份证号: 421022202610018888
+
+姓名: 李援朝
+手机号: 13178878888
+
+
+常州
+58.216.118.162
+153.101.65.226
+上海
+180.169.120.194
+苏州
+58.210.26.238
+中山
+183.57.26.238\
+27.42.168.84
+
+python3 << 'EOF'
+import base64
+# 你的私钥
+private_key_b64 = "wH4Ik4pKf3TeNb1ebFDVQTqs7AqQN5JrnOW4qh4eH28"
+
+# 修复 Base64 填充
+def b64decode_fix(s):
+    s += "=" * ((4 - len(s) % 4) % 4)
+    return base64.b64decode(s)
+
+def b64encode_fix(b):
+    return base64.b64encode(b).decode().rstrip("=")
+
+# 导入密钥（使用原生 cryptography 正确格式）
+from cryptography.hazmat.primitives.asymmetric import x25519
+from cryptography.hazmat.primitives import serialization
+
+priv_bytes = b64decode_fix(private_key_b64)
+priv = x25519.X25519PrivateKey.from_private_bytes(priv_bytes)
+pub = priv.public_key()
+
+# 正确导出公钥（全版本兼容）
+pub_bytes = pub.public_bytes(
+    encoding=serialization.Encoding.Raw,
+    format=serialization.PublicFormat.Raw
+)
+
+print("PrivateKey:", private_key_b64)
+print("PublicKey:", b64encode_fix(pub_bytes))
+EOF
+
+
+
+
+cat > /usr/local/etc/xray/config.json << 'EOF'
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "port": 443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "449c456e-da2c-4bd9-8a26-886ae2e7f041",
+            "flow": "xtls-rprx-vision"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "dest": "www.apple.com:443",
+          "serverNames": ["www.apple.com"],
+          "privateKey": "wH4Ik4pKf3TeNb1ebFDVQTqs7AqQN5JrnOW4qh4eH28",
+          "shortIds": ["8f32b91baf646709"]
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    }
+  ]
+}
+EOF
+
+
+
+
+
+
+UUID:449c456e-da2c-4bd9-8a26-886ae2e7f041
+
+
+
+{
+    "inbounds": [ // 服务端入站配置
+        {
+            "listen": "0.0.0.0",
+            "port": 443,
+            "protocol": "vless",
+            "settings": {
+                "clients": [
+                    {
+                        "id": "94b60beb-a0fd-4aff-9c7c-9a36f74022db", // 必填，改成自己的uuid，或 1-30 字节的字符串
+                        "flow": "xtls-rprx-vision" // 选填，使用tcp就用这个；使用H2协议则为空
+                    }
+                ],
+                "decryption": "none"
+            },
+            "streamSettings": {
+                "network": "tcp",
+                "security": "reality",
+                "realitySettings": {
+                    "show": false, // 选填，若为 true，输出调试信息
+                    "dest": "www.amazon.com:443", // 必填，国外的真正存在的网站，后面必须带有443
+                    "xver": 0, // 选填，格式同 VLESS fallbacks 的 xver
+                    "serverNames": [ // 必填，客户端可用的 serverName 列表，暂不支持 * 通配符，和dest相配
+                        "amazon.com",
+                        "www.amazon.com"
+                    ],
+                    "privateKey": "UCWnsGnHIqsCgb10JzaL7TaC9pZKJSSax9vW-QbaVkM", // 必填，刚才生成的私钥Private key
+                    "minClientVer": "", // 选填，客户端 Xray 最低版本，格式为 x.y.z
+                    "maxClientVer": "", // 选填，客户端 Xray 最高版本，格式为 x.y.z
+                    "maxTimeDiff": 0, // 选填，允许的最大时间差，单位为毫秒，0为不限制，可以改为10000-60000之间。
+                    "shortIds": [ // 必填，客户端可用的 shortId 列表，可用于区分不同的客户端
+                        "88", // 客户端ID之一
+                        "888888" // 0 到 f，长度为 2 的倍数，长度上限为 16
+                    ]
+                }
+            }
+        }
+    ],
+    "outbounds": [
+        {
+            "protocol": "freedom",
+            "tag": "direct"
+        },
+        {
+            "protocol": "blackhole",
+            "tag": "blocked"
+        }
+    ]    
+}
+
+
+
+
+root@ip-172-26-15-219:/usr/local/etc/xray# cat /usr/local/bin/uuid 
+62316f94-4fd8-44dd-9f13-9528750eec26
+root@ip-172-26-15-219:/usr/local/etc/xray# cat /usr/local/bin/key 
+PrivateKey: 4EO0AUPkV0H_oWwPSwAeVST9ob8_v_ObUG5diVJ_FVU
+Password (PublicKey): -Qyqv_oN279W9Vln2X4saCUVXV9QhwLU0uLCiff9elU
+Hash32: dj2cUJWzEFai23lFyUcK3WbjZkW66zSvMu3LfAQ3DBU
+root@ip-172-26-15-219:/usr/local/etc/xray# 
+
